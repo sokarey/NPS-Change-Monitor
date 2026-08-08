@@ -11,19 +11,30 @@ Because native Windows tooling lacks out-of-the-box tracking for granular NPS po
 * **SID Resolution:** Automatically translates raw Active Directory security identifiers (SIDs) into friendly Windows group or user names.
 * **Syslog Integration:** Sends automated alerts directly to a designated SIEM or Syslog receiver over UDP.
 
-## Prerequisites
+---
 
-* Windows Server running the **Network Policy and Access Services (NPAS)** role.
-* PowerShell 5.1 or higher.
-* Administrator privileges to read security event logs.
+## Output Files Explained
 
-## Installation & Configuration
+When the script runs, it manages its state and logs through specific files inside your working directory:
 
-1. Clone or download this repository to your NPS server.
-2. Open your script configuration block and update your environment paths and Syslog server IP.
-3. Establish your initial configuration baseline XML file.
-4. Set up a scheduled task to run the script at your desired monitoring interval.
+1. **`changes.txt`**: The primary log file containing human-readable summaries of what policy was altered, renamed, or modified, alongside the specific administrator account responsible.
+2. **`error.log`**: Captures any runtime exceptions or non-terminating errors for troubleshooting script execution blocks.
+3. **`execution.log`**: A granular debugging log tracing function calls, user-resolution attempts (checking active Windows sessions and security logs), and script lifecycle status.
+4. **`baseline.xml`** & **`live_check.xml`**: Used to snapshot and compare historical vs. current NPS states.
 
-## License
+---
 
-This project is licensed under the MIT License.
+## Step-by-Step Usage Guide
+
+### Step 1: Clone or Download the Script
+Place `Monitor-NPSConfig.ps1` into a dedicated working folder on your NPS server (e.g., `C:\NPS_Monitor\`).
+
+### Step 2: Configure Environment Variables
+Open the script and adjust the configuration variables to fit your environment:
+* `$MonitorFolder`: The directory where logs and XML files will reside.
+* `$SyslogServer`: The destination IP address for your SIEM/Syslog server (if applicable).
+
+### Step 3: Establish Your Initial Baseline
+Before monitoring can detect changes, it requires a baseline configuration XML file. Export your current NPS configuration to act as your initial baseline:
+```powershell
+Export-NpsConfiguration -Path "C:\NPS_Monitor\baseline.xml"
